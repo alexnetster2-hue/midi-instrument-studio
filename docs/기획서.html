@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>MIDI 앱 기획서 — UX·고급화 · MIDI+CFG · 폰 합주 · Web MIDI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f7f5f1;
+        --surface:#ffffff;
+        --surface-2:#efede8;
+        --ink:#1c1a17;
+        --ink-2:#4c473f;
+        --ink-3:#7d766a;
+        --line:#ddd8cd;
+        --accent:#c8501b;
+        --accent-soft:#fbe9df;
+        --teal:#14655a;
+        --teal-soft:#e0efec;
+        --gold:#9a6b12;
+        --gold-soft:#f6ecd4;
+        --red:#b3372a;
+        --red-soft:#f9e3df;
+        --bar-track:#e6e1d6;
+        --shadow:0 1px 2px rgba(28,26,23,.06),0 8px 24px rgba(28,26,23,.06);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#16140f;
+          --surface:#201d17;
+          --surface-2:#29251d;
+          --ink:#f0eadf;
+          --ink-2:#cfc7b6;
+          --ink-3:#9b927f;
+          --line:#3a352a;
+          --accent:#f07f4a;
+          --accent-soft:#3d2718;
+          --teal:#5fc4b2;
+          --teal-soft:#17332d;
+          --gold:#e3b95c;
+          --gold-soft:#38300f;
+          --red:#f08a7a;
+          --red-soft:#3d1f19;
+          --bar-track:#37332a;
+          --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+      body{
+        margin:0;background:var(--bg);color:var(--ink);
+        font-family:"Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+      }
+      .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+      .wrap{max-width:1060px;margin:0 auto;padding:0 20px 80px}
+
+      /* ---------- header ---------- */
+      header.doc{padding:44px 0 8px}
+      .doc-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+      .doc-meta .tag{
+        font-size:12px;font-weight:700;letter-spacing:.02em;
+        padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);background:var(--surface);
+      }
+      .doc-meta .tag.hot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+      h1{
+        font-family:"Noto Serif KR",serif;font-weight:900;
+        font-size:clamp(30px,5.4vw,46px);line-height:1.22;margin:0 0 14px;letter-spacing:-.01em;
+      }
+      h1 .hl{color:var(--accent)}
+      .lede{font-size:clamp(16px,2.4vw,18.5px);color:var(--ink-2);max-width:46em;margin:0}
+      .lede strong{color:var(--ink)}
+
+      /* ---------- layout ---------- */
+      .layout{display:grid;grid-template-columns:196px 1fr;gap:36px;margin-top:34px;align-items:start}
+      nav.toc{position:sticky;top:18px}
+      nav.toc p{font-size:11.5px;font-weight:900;letter-spacing:.14em;color:var(--ink-3);margin:0 0 10px}
+      nav.toc a{
+        display:block;color:var(--ink-2);text-decoration:none;font-size:14px;font-weight:500;
+        padding:6px 10px;border-radius:8px;border-left:3px solid transparent;
+      }
+      nav.toc a:hover{color:var(--ink);background:var(--surface-2)}
+      nav.toc a.on{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft);font-weight:700}
+      @media (max-width:820px){
+        .layout{grid-template-columns:1fr}
+        nav.toc{position:static;display:flex;flex-wrap:wrap;gap:6px}
+        nav.toc p{width:100%}
+        nav.toc a{border:1px solid var(--line);border-left:1px solid var(--line);background:var(--surface)}
+        nav.toc a.on{border-color:var(--accent)}
+      }
+
+      section{margin:0 0 52px;scroll-margin-top:20px}
+      h2{
+        font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(22px,3.6vw,29px);
+        margin:0 0 6px;line-height:1.3;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+      }
+      h2 .no{font-family:"IBM Plex Mono",monospace;font-size:15px;color:var(--accent);font-weight:600}
+      .sec-sub{color:var(--ink-2);margin:0 0 20px;max-width:44em}
+      h3{font-size:17px;font-weight:900;margin:26px 0 10px}
+      h3:first-child{margin-top:0}
+      p{margin:0 0 12px}
+      ul{margin:0 0 12px;padding-left:20px}
+      li{margin-bottom:5px}
+      li::marker{color:var(--accent)}
+      .small{font-size:13.5px;color:var(--ink-3)}
+      strong.k{color:var(--accent)}
+
+      .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}
+      .card + .card{margin-top:14px}
+      .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+      @media (max-width:820px){ .grid2,.grid3{grid-template-columns:1fr} }
+
+      .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;vertical-align:1px}
+      .pill.a{background:var(--accent-soft);color:var(--accent)}
+      .pill.t{background:var(--teal-soft);color:var(--teal)}
+      .pill.g{background:var(--gold-soft);color:var(--gold)}
+      .pill.r{background:var(--red-soft);color:var(--red)}
+      .pill.n{background:var(--surface-2);color:var(--ink-2)}
+
+      /* ---------- score ---------- */
+      .score-hero{display:grid;grid-template-columns:280px 1fr;gap:26px;align-items:center}
+      @media (max-width:820px){ .score-hero{grid-template-columns:1fr} }
+      .big-score{text-align:center;padding:10px 0}
+      .big-score .num{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:64px;line-height:1;color:var(--ink)}
+      .big-score .num em{font-style:normal;color:var(--accent)}
+      .big-score .lbl{font-size:13px;color:var(--ink-3);margin-top:8px;font-weight:700}
+      .big-score .arrow{font-family:"IBM Plex Mono",monospace;font-size:15px;color:var(--teal);font-weight:600;margin-top:6px}
+      .dim{margin-bottom:16px}
+      .dim:last-child{margin-bottom:0}
+      .dim-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:5px}
+      .dim-head .name{font-weight:700;font-size:15px}
+      .dim-head .name span{color:var(--ink-3);font-weight:500;font-size:12.5px;margin-left:6px}
+      .dim-head .vals{font-family:"IBM Plex Mono",monospace;font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+      .dim-head .vals b{color:var(--ink)}
+      .dim-head .vals .to{color:var(--teal);font-weight:600}
+      .bar{height:9px;border-radius:99px;background:var(--bar-track);position:relative;overflow:visible}
+      .bar .cur{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:99px;width:0;transition:width 1s cubic-bezier(.22,.8,.3,1)}
+      .bar .tgt{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:var(--teal)}
+      .bar .tgt::after{content:"목표";position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--teal);white-space:nowrap}
+      @media (prefers-reduced-motion: reduce){ .bar .cur{transition:none} }
+      .dim-note{font-size:13px;color:var(--ink-3);margin-top:4px}
+      .verdict{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 12px 12px 0;padding:14px 18px;margin-top:18px}
+      .verdict p{margin:0}
+      .verdict b{color:var(--accent)}
+
+      /* ---------- tables ---------- */
+      .tbl-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+      table{width:100%;border-collapse:collapse;font-size:14.5px}
+      th,td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+      thead th{background:var(--surface-2);font-size:13px;font-weight:900;color:var(--ink-2)}
+      tbody tr:last-child td{border-bottom:none}
+      td .o{color:var(--teal);font-weight:900}
+      td .x{color:var(--ink-3);font-weight:700}
+      td .half{color:var(--gold);font-weight:900}
+      @media (max-width:680px){
+        .tbl-wrap{border:none;background:transparent;box-shadow:none;overflow:visible}
+        table,thead,tbody,tr,td{display:block}
+        thead{display:none}
+        tbody tr{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 4px;box-shadow:var(--shadow)}
+        td{border-bottom:none;padding:6px 14px}
+        td:first-child{font-weight:900;font-size:15px;padding-top:10px}
+        td[data-k]::before{content:attr(data-k) " · ";font-size:12px;font-weight:700;color:var(--ink-3)}
+      }
+
+      /* ---------- flow ---------- */
+      .flow{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;margin:6px 0 4px}
+      .flow .step{
+        flex:1 1 140px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+        padding:12px 14px;position:relative;margin:0 18px 10px 0;
+      }
+      .flow .step:last-child{margin-right:0}
+      .flow .step::after{
+        content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);
+        color:var(--accent);font-weight:900;font-size:16px;
+      }
+      .flow .step:last-child::after{content:""}
+      .flow .step b{display:block;font-size:14.5px;margin-bottom:2px}
+      .flow .step span{font-size:12.5px;color:var(--ink-2);line-height:1.45;display:block}
+      @media (max-width:680px){
+        .flow{flex-direction:column}
+        .flow .step{margin:0 0 22px}
+        .flow .step::after{content:"↓";right:auto;left:50%;top:auto;bottom:-21px;transform:translateX(-50%)}
+        .flow .step:last-child{margin-bottom:0}
+      }
+
+      pre.spec{
+        background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+        padding:16px 18px;overflow-x:auto;font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.6;margin:0;
+      }
+      pre.spec .c{color:var(--ink-3)}
+
+      /* ---------- improvements ---------- */
+      .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+      .filters button{
+        font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+        padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+        background:var(--surface);color:var(--ink-2);
+      }
+      .filters button:hover{border-color:var(--accent);color:var(--accent)}
+      .filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+      .imp{
+        background:var(--surface);border:1px solid var(--line);border-radius:14px;
+        padding:18px 20px;margin-bottom:12px;box-shadow:var(--shadow);
+      }
+      .imp.hide{display:none}
+      .imp-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+      .imp-head .rank{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--accent);font-size:15px}
+      .imp-head h4{margin:0;font-size:16.5px;font-weight:900;flex:1 1 220px}
+      .imp p{margin:0;font-size:14.5px;color:var(--ink-2)}
+      .imp p b{color:var(--ink)}
+
+      /* ---------- phases ---------- */
+      .phase{display:grid;grid-template-columns:118px 1fr;gap:18px;padding:18px 0;border-bottom:1px dashed var(--line)}
+      .phase:last-child{border-bottom:none}
+      .phase .ph-tag{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:13px;color:var(--accent)}
+      .phase .ph-tag small{display:block;color:var(--ink-3);font-family:"Noto Sans KR",sans-serif;font-weight:500;margin-top:3px;font-size:12px}
+      .phase h4{margin:0 0 6px;font-size:16.5px;font-weight:900}
+      .phase ul{margin:0}
+      @media (max-width:680px){ .phase{grid-template-columns:1fr;gap:6px} }
+
+      .note-box{background:var(--gold-soft);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:14.5px}
+      .note-box b{color:var(--gold)}
+
+      /* ---------- fold demo ---------- */
+      .demo-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+      .demo-bar .lbl{font-size:13px;font-weight:900;color:var(--ink-3);margin-right:2px}
+      .demo-bar button{
+        font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+        padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+        background:var(--surface);color:var(--ink-2);
+      }
+      .demo-bar button:hover{border-color:var(--accent);color:var(--accent)}
+      .demo-bar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+      .drow{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:10px;overflow:hidden}
+      .drow:last-child{margin-bottom:0}
+      .drow-head{
+        display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;
+        background:none;border:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left;
+      }
+      .drow-head:disabled{cursor:default}
+      .drow-head .dname{font-weight:900;font-size:15px;white-space:nowrap}
+      .drow-head .dstat{flex:1;font-size:13px;color:var(--ink-3);min-width:0}
+      .drow-head .chev{font-size:12px;color:var(--accent);font-weight:900;transition:transform .25s ease}
+      .drow.open .chev{transform:rotate(180deg)}
+      @media (prefers-reduced-motion: reduce){ .drow-head .chev{transition:none} }
+      .drow-body{display:none;padding:2px 16px 14px;border-top:1px dashed var(--line)}
+      .drow.open .drow-body{display:block}
+      .drow-body p{font-size:14px;color:var(--ink-2);margin:8px 0 0}
+      .gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+      .gchips button{
+        font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+        padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+        background:var(--surface-2);color:var(--ink-2);
+      }
+      .gchips button:hover{border-color:var(--accent);color:var(--accent)}
+      .gchips button.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+      .dlist{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--ink-2)}
+      .dlist li{margin-bottom:3px}
+      footer.doc{border-top:1px solid var(--line);padding-top:18px;color:var(--ink-3);font-size:13px}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="doc">
+        <div class="doc-meta">
+          <span class="tag hot">기획서 v1.4</span>
+          <span class="tag">2026-11-25</span>
+          <span class="tag">대상: MIDI 인스트루먼트 스튜디오 (웹앱)</span>
+          <span class="tag">방향: UX 편의성 · 고급화 집중</span>
+        </div>
+        <h1>만들기는 갖췄다.<br />이제 <span class="hl">편하게, 고급스럽게,</span><br />그리고 어디서든 복원되게.</h1>
+        <p class="lede">
+          템플릿 16종·SF2·편집·프로젝트 저장까지 기반은 완성 단계다. 이 기획서는 다음 도약을 다섯 축으로 잡는다 —
+          <strong>① UX 편의성과 사운드 고급화</strong>, <strong>② MIDI+CFG 짝 파일</strong>로 기기가 바뀌어도 이전 형태 그대로 복원,
+          <strong>③ 같은 망에서 폰끼리 합주</strong>, <strong>④ Web MIDI</strong>로 실제 미디 건반·외부 기기를 앱에 직접 연결,
+          <strong>⑤ 연주 모드</strong>로 건반·기타를 골라 직접 치는 연주 놀이.
+          앞의 세 축은 경쟁작 3종(Signal·Online Sequencer·Amped Studio)에 없는 우리 앱만의 방향이고, Web MIDI와 연주 모드는 그 경험을 실제 연주와 직접 치는 놀이로 넓히는 확장이다.
+        </p>
+      </header>
+
+      <div class="layout">
+        <nav class="toc" aria-label="목차">
+          <p>목차</p>
+          <a href="#s1">1. 포지셔닝</a>
+          <a href="#s2">2. 현재 상태</a>
+          <a href="#s3">3. 점수 평가</a>
+          <a href="#s4">4. 기획 A — MIDI+CFG</a>
+          <a href="#s5">5. 기획 B — 폰 합주</a>
+          <a href="#s6">6. 기획 C — UX·고급화</a>
+          <a href="#s7">7. 개선점 목록</a>
+          <a href="#s8">8. 실행 순서</a>
+          <a href="#s9">9. 리스크·한계</a>
+          <a href="#s10">10. 접기 설계</a>
+          <a href="#s11">11. 기획 D — Web MIDI</a>
+          <a href="#s12">12. 기획 E — 연주 모드</a>
+        </nav>
+
+        <main>
+          <!-- 1. 포지셔닝 -->
+          <section id="s1">
+            <h2><span class="no">01</span>포지셔닝 — 누구를 위한 도구인가</h2>
+            <p class="sec-sub">경쟁작 비교에서 확인된 우리 앱의 자리. 풀 DAW와 경쟁하지 않고, "초보가 폰 하나로 작곡을 시작하고 이어가는" 구간을 깊게 판다.</p>
+            <div class="grid3">
+              <div class="card">
+                <h3>우리 앱</h3>
+                <ul>
+                  <li><b>초보 우선</b> MIDI 전용 웹앱 — 폰·PC 브라우저</li>
+                  <li>템플릿으로 시작 → 파트 연주 → 편집 작곡 → 필요시 MIDI-GPT로</li>
+                  <li>실제 악기 소리(SF2)에 집착 — 소리 품질이 최우선 가치</li>
+                  <li>서버 없는 정적 웹앱, 한국어·영어 지원</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>가장 가까운 경쟁작</h3>
+                <ul>
+                  <li><b>Signal</b> — 가벼운 스케치용 MIDI 에디터. 스스로 "DAW 대체가 아니다"라고 선을 긋고, 이펙트·음질은 공식 한계</li>
+                  <li><b>Online Sequencer</b> — 무료 커뮤니티 피아노롤. 공유가 목적, 저장은 공개가 기본</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>범위가 다른 경쟁작</h3>
+                <ul>
+                  <li><b>Amped Studio</b> — 풀 브라우저 DAW. 무료는 16트랙·MP3만·프로젝트 내보내기 없음, 핵심 기능은 유료 뒤</li>
+                  <li>우리 앱은 DAW의 넓이 대신 <b>MIDI 한 우물의 깊이와 이식성</b>으로 승부</li>
+                </ul>
+              </div>
+            </div>
+            <div class="card" style="margin-top:14px">
+              <h3>차별점 3줄 요약</h3>
+              <ul>
+                <li><strong class="k">복원력</strong> — MIDI+CFG 짝 파일로, 폰에서 만든 형태(SF2·프리셋·리버브까지)를 다른 기기에서도 재현 <span class="small">(기획 A)</span></li>
+                <li><strong class="k">함께 연주</strong> — 서버 비용 없이 같은 공유기 안에서 폰끼리 파트 나눠 합주 <span class="small">(기획 B)</span></li>
+                <li><strong class="k">소리</strong> — SF2 기반 실제 악기 음색 + 리버브로, 기본 신스 소리에 머무는 경쟁작과 체급 차이</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- 2. 현재 상태 -->
+          <section id="s2">
+            <h2><span class="no">02</span>현재 상태 — 이미 있는 것</h2>
+            <p class="sec-sub">기획의 출발점. 아래는 구현·검증이 끝난 기능만 적었다.</p>
+            <div class="grid2">
+              <div class="card">
+                <h3>작곡·편집</h3>
+                <ul>
+                  <li>템플릿 <b>16장르</b> (재즈 스윙·록·차차·보사·시티팝·클래식·발라드·힙합·EDM·트로트·펑크·R&amp;B·디스코·메탈·컨트리·레게), 8마디·4트랙</li>
+                  <li>편집 모드 — 노트 추가·선택·드래그·리사이즈, 벨로시티 1–127, 삭제, 실행취소·다시실행 100단계</li>
+                  <li>작곡 도구 — 12키 전조(드럼 ch.9 제외), 코드 프리셋 5종</li>
+                  <li>폰 피아노 1옥타브 + 옥타브 이동 (C3–C6, 기본 C4)</li>
+                  <li><b>반주 패턴팩 6종</b> — 블록 코드·아르페지오 상행·아르페지오 상하행·알버티풍 분산·재즈 컴핑·발라드 브로큰. 코드(패드) 트랙만 재생성하고, 코드 진행 정보가 있는 템플릿 프로젝트에서만 활성 <span class="pill t">2026-11-24 구현</span></li>
+                  <li><b>구간 연결 (송 모드)</b> — 현재 곡을 구간으로 등록해 인트로·벌스·코러스 등으로 배치·반복. 재생·내보내기 전체에 적용, 상한 512마디, 프로젝트 저장에 포함 <span class="pill t">2026-11-24 구현</span></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>사운드</h3>
+                <ul>
+                  <li>SF2 사운드폰트 로드 + 트랙별 프리셋 칩 (역할 기반 최대 8개)</li>
+                  <li>SF2 기기 내 저장(IndexedDB) + 세션 자동 이어짐 — 폰·PC 각 기기에서 유지</li>
+                  <li>폰트 비교 — SF2마다 6장르 8마디 패시지 대조 청취</li>
+                  <li><b>리버브</b> — 컨볼버 기반, 운송 바 슬라이더, 기본 18%. 재생·WAV/MP3·영상 전 경로 적용. <b>공간 프리셋 4종</b>(기본·작은 방·콘서트홀·플레이트) 추가 <span class="pill t">2026-11-24 구현</span></li>
+                  <li><b>휴머나이즈</b> — 벨로시티·타이밍을 노트마다 고정값으로 흔들어 기계 느낌을 줄임. 기본 켜짐·강도 50%, 재생·전 오디오 렌더 경로에 적용되고 MIDI 내보내기는 원본 노트 그대로 유지 <span class="pill t">2026-11-24 구현</span></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>저장·내보내기</h3>
+                <ul>
+                  <li>프로젝트 저장·다른 이름으로 저장·불러오기·삭제 (기기 안 IndexedDB)</li>
+                  <li>미저장 보호 — 불러온 작업은 저장 전까지 미저장 판정, 전환 시 경고 모달 <span class="pill t">최근 반영</span></li>
+                  <li>MIDI 내보내기 왕복 검증 완료 — 채널 번호·트랙 이름(UTF-8) 보존 수정 <span class="pill t">최근 반영</span></li>
+                  <li>내보내기 파일명 지정 — MIDI·WAV·MP3·영상(MP4, 세로 1080×1920 포함)</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>아직 없는 것 <span class="small">(이 기획서의 대상)</span></h3>
+                <ul>
+                  <li>파일 단위 이식 — 프로젝트가 기기 안에만 있어, 파일로 옮기면 SF2·리버브 설정이 빠짐</li>
+                  <li>연주 녹음 — 건반 연주를 녹음해 노트로 남기는 기능 없음 (합의된 다음 우선순위)</li>
+                  <li>메트로놈 — 반복 연습·녹음 보조 장치 없음</li>
+                  <li>합주 — 기기 간 연결 자체가 없음</li>
+                  <li>Web MIDI — 외부 미디 건반·샘플러 연결 없음. 폰 자체는 연결할 수 있지만 앱이 아직 안 붙였다 <span class="small">(기획 D)</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="card" style="margin-top:14px">
+              <h3>연주 — 2026-11-24/25 구현 <span class="pill t">구현 완료</span></h3>
+              <ul>
+                <li><b>연주 모드 (I-10)</b> — 배경 반주 루프 재생과 건반 자유 연주를 동시에 재생하는 연주 모드 패널. 초보용 코드 버튼 간편 연주와 건반 코드톤 표시 포함 <span class="small">(기획 E)</span></li>
+                <li><b>기타 줄 스트럼</b> — 코드 버튼 래치 + 6줄 쓸기. 쓸기 방향·속도로 줄 순서와 세기를 조절</li>
+                <li><b>배경 시간 지정</b> — 프리셋(30초·1분·2분·3분·5분)과 초 단위 직접 입력. 재생·WAV·MP3에 적용되며, 마디 경계에서 끝나고 마지막 2초는 페이드아웃. MP4는 반복 길이는 반영되나 종료 페이드는 미적용</li>
+                <li><b>악기 연주 토글</b> — 운송 바 토글, 기본 잠금이라 스크롤 도중 건반을 눌러도 소리가 나지 않는다. 연주 모드와 연동 <span class="pill t">2026-11-25 구현</span></li>
+                <li><b>연주 악기 빠른 선택 4종</b> — 피아노·기타·오카리나·드럼 단일 선택. 드럼은 건반이 드럼 패드 맵으로 바뀌고, 오카리나는 가까운 음색으로 대체할 때 그 사실을 표시 <span class="pill t">2026-11-25 구현</span></li>
+              </ul>
+            </div>
+            <div class="note-box" style="margin-top:14px">
+              <b>디자인·활용 메모 —</b> 2026-11-19 디자인 스킬 5종 기준으로 UI 표현층 패스와 완성 패스를 적용 완료했다(표현 층 한정 — 모바일 48px·데스크톱 40·44px 밀도 분리, 토큰, 바텀시트, safe-area). 상세 디자인 기준은 별첨 문서 <span class="mono">midi-design-standards.md</span>로 분리돼 있으며 그 문서가 정본이다. 활용 사례: movieMaker 장면 배경음악 세트(쉬는·놀라는·피곤한 장면 MP3) 제작에 사용됐다.
+            </div>
+          </section>
+
+          <!-- 3. 점수 평가 -->
+          <section id="s3">
+            <h2><span class="no">03</span>점수 평가 — 재평가 대기</h2>
+            <p class="sec-sub">6개 항목, 가중치 합산 100점 만점. 아래 점수와 목표는 직전 평가 기준이며, <b>2026-11-24/25 대량 구현 이후 재평가 대기</b> 상태다 — 사용자 판정 전에는 새 점수를 확정하지 않는다. 평가는 경쟁작 비교 조사와 실제 사용 흐름(템플릿→연주→편집→저장→내보내기) 기준.</p>
+            <div class="card">
+              <div class="score-hero">
+                <div class="big-score">
+                  <div class="num">66<em>점</em></div>
+                  <div class="lbl">직전 평가 종합 점수</div>
+                  <div class="arrow">2026-11-24/25 대량 구현 이후 재평가 대기</div>
+                </div>
+                <div>
+                  <div class="dim" data-v="80">
+                    <div class="dim-head"><span class="name">기능 완성도<span>가중 20%</span></span><span class="vals">현재 <b>8.0</b> · 목표 <span class="to">8.5</span></span></div>
+                    <div class="bar"><div class="cur"></div><div class="tgt" style="left:85%"></div></div>
+                    <p class="dim-note">템플릿·편집·내보내기 골격은 완성. 녹음·루프·메트로놈 부재가 감점.</p>
+                  </div>
+                  <div class="dim" data-v="60">
+                    <div class="dim-head"><span class="name">UX 편의성<span>가중 20%</span></span><span class="vals">현재 <b>6.0</b> · 목표 <span class="to">8.5</span></span></div>
+                    <div class="bar"><div class="cur"></div><div class="tgt" style="left:85%"></div></div>
+                    <p class="dim-note"><b>가장 약한 항목.</b> 작곡 도구가 접힌 영역 뒤에 숨고 편집 사용법이 안 보임 — 기능은 있는데 발견이 안 됨.</p>
+                  </div>
+                  <div class="dim" data-v="65">
+                    <div class="dim-head"><span class="name">사운드 고급화<span>가중 15%</span></span><span class="vals">현재 <b>6.5</b> · 목표 <span class="to">8.5</span></span></div>
+                    <div class="bar"><div class="cur"></div><div class="tgt" style="left:85%"></div></div>
+                    <p class="dim-note">SF2+리버브로 토대는 좋음. 좋은 음색(브러시 드럼·나일론 기타 등) 큐레이션과 검색·즐겨찾기가 없음.</p>
+                  </div>
+                  <div class="dim" data-v="55">
+                    <div class="dim-head"><span class="name">저장·복원 이식성<span>가중 15%</span></span><span class="vals">현재 <b>5.5</b> · 목표 <span class="to">9.0</span></span></div>
+                    <div class="bar"><div class="cur"></div><div class="tgt" style="left:90%"></div></div>
+                    <p class="dim-note">기기 안에서는 완벽, 기기를 벗어나면 반쪽. MIDI+CFG가 이 항목을 단번에 끌어올림.</p>
+                  </div>
+                  <div class="dim" data-v="65">
+                    <div class="dim-head"><span class="name">차별화<span>가중 15%</span></span><span class="vals">현재 <b>6.5</b> · 목표 <span class="to">9.0</span></span></div>
+                    <div class="bar"><div class="cur"></div><div class="tgt" style="left:90%"></div></div>
+                    <p class="dim-note">템플릿 16종·한국 장르(트로트)는 강점. CFG 복원과 폰 합주가 "이 앱이라서"의 이유가 됨.</p>
+                  </div>
+                  <div class="dim" data-v="70">
+                    <div class="dim-head"><span class="name">안정성·신뢰<span>가중 15%</span></span><span class="vals">현재 <b>7.0</b> · 목표 <span class="to">8.0</span></span></div>
+                    <div class="bar"><div class="cur"></div><div class="tgt" style="left:80%"></div></div>
+                    <p class="dim-note">미저장 함정 수정·MIDI 왕복 검증으로 신뢰는 회복 중. 합주 같은 신규 연결 기능이 새 변수.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="verdict">
+                <p><b>한 줄 평가 —</b> "만드는 기능"은 80점대, "쓰는 경험과 옮기는 경험"이 50~60점대다. 그래서 다음 투자는 새 기능 추가가 아니라 <b>UX·고급화 + 이식성</b>에 몰아야 점수 대비 효과가 가장 크다. 이 기획서의 배치가 그 순서다.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. 기획 A -->
+          <section id="s4">
+            <h2><span class="no">04</span>기획 A — MIDI+CFG 짝 파일 <span class="pill a">차별화 핵심</span></h2>
+            <p class="sec-sub">노트는 표준 MIDI로 열어두고, 앱 설정은 CFG가 들고 있는다. 둘을 함께 불러오면 이전 형태 그대로 복원된다.</p>
+
+            <h3>왜 이 형태인가</h3>
+            <div class="grid2">
+              <div class="card">
+                <h3>MIDI 단독의 한계</h3>
+                <ul>
+                  <li>MIDI에 들어가는 건 노트와 악기 <b>번호</b>까지 — 어떤 SF2 파일의 어떤 프리셋인지는 못 담음</li>
+                  <li>리버브·전조·코드 프리셋 같은 앱 설정은 표준 MIDI에 자리 없음</li>
+                  <li>그래서 지금은 파일을 옮기는 순간 소리가 달라짐</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>독자 프로젝트 파일의 한계</h3>
+                <ul>
+                  <li>Amped의 .amped처럼 한 파일에 다 넣으면 그 앱에서만 열림</li>
+                  <li>우리 워크플로는 Cakewalk·MIDI-GPT를 오감 — MIDI가 표준으로 열리는 게 생명줄</li>
+                  <li>→ <b>짝 파일</b>: MIDI는 표준 그대로, 설정은 CFG가 별도로</li>
+                </ul>
+              </div>
+            </div>
+
+            <h3>동작 흐름</h3>
+            <div class="flow">
+              <div class="step"><b>내보내기</b><span>곡.mid + 곡.cfg 두 파일 동시 저장 (같은 이름)</span></div>
+              <div class="step"><b>이동</b><span>메신저·드라이브·USB 등 아무 경로로든 두 파일을 함께 이동</span></div>
+              <div class="step"><b>불러오기</b><span>MIDI를 열면 같은 이름의 CFG를 함께 선택해 적용</span></div>
+              <div class="step"><b>복원</b><span>트랙별 SF2·프리셋·리버브·템포·전조·코드까지 이전 형태 재현</span></div>
+            </div>
+
+            <h3>CFG가 담는 것 <span class="small">(JSON, 버전 필드 필수)</span></h3>
+            <pre class="spec">{
+  <span class="c">// 형식 버전 — 나중에 필드가 늘어도 옛 파일이 깨지지 않게</span>
+  "format": "midi-studio-cfg",
+  "version": 1,
+  "midiFile": "내곡.mid",
+  "tempo": 96, "transpose": 2, "chordPreset": "maj7",
+  "reverb": 18,
+  "tracks": [
+    { "name": "멜로디", "channel": 0,
+      "sf2": { "file": "FluidR3.sf2", "preset": 73, "bank": 0 } },
+    { "name": "드럼", "channel": 9,
+      "sf2": { "file": "FluidR3.sf2", "preset": 16, "bank": 128 } }
+  ]
+}</pre>
+
+            <h3>복원 규칙 — 최소한 폰에서는 확실히</h3>
+            <ul>
+              <li><b>SF2가 있는 기기</b> — 폰처럼 SF2를 넣어둔 기기에서는 파일명·프리셋이 일치해 <b>완전 복원</b>. 사용자의 주 사용 패턴(폰에서 복구)이 바로 이 경우</li>
+              <li><b>SF2가 없는 기기</b> — CFG의 SF2는 이름·프리셋 정보만 들고 있고 파일 자체는 안 들어감(용량 때문). 없는 경우 프로젝트 불러오기와 같은 <b>역할 기반 자동 대체</b>로 메우고, "어떤 트랙이 대체됐는지"를 불러오기 결과에 표시</li>
+              <li><b>CFG 없이 MIDI만</b> 열면 지금처럼 동작 — 짝이 없다고 파일을 거부하지 않음</li>
+              <li><b>버전 불일치</b> — 모르는 상위 버전 CFG는 아는 필드만 적용하고 나머지는 무시, 경고 한 줄 표시</li>
+            </ul>
+
+            <h3>경쟁작에 이 형태가 있는가</h3>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>도구</th><th>저장 형태</th><th>MIDI+설정 짝</th><th>비고</th></tr></thead>
+                <tbody>
+                  <tr><td>Signal</td><td data-k="형태">MIDI 저장만</td><td data-k="짝 파일"><span class="x">없음</span></td><td data-k="비고">트랙별 사운드폰트 자체가 안 됨</td></tr>
+                  <tr><td>Online Sequencer</td><td data-k="형태">공개 온라인 저장 / 로컬 TXT(자기 형식)</td><td data-k="짝 파일"><span class="x">없음</span></td><td data-k="비고">MIDI 내보내면 사운드폰트가 빠져 소리가 달라짐</td></tr>
+                  <tr><td>Amped Studio</td><td data-k="형태">.amped 독자 파일</td><td data-k="짝 파일"><span class="half">비슷하나 다름</span></td><td data-k="비고">한 파일 독자 형식이고 무료 티어는 내보내기 자체가 막힘. MIDI 표준과 짝을 이루지 않음</td></tr>
+                  <tr><td><b>우리 앱 (기획)</b></td><td data-k="형태"><b>MIDI + CFG 짝</b></td><td data-k="짝 파일"><span class="o">있음</span></td><td data-k="비고">MIDI는 어디서든 열리고, CFG가 있는 곳에서는 형태까지 복원</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="small" style="margin-top:10px">공수: <b>중</b> — CFG 스키마 설계 + 내보내기/불러오기 + 대체 표시 UI. 기존 프로젝트 저장 구조를 파일로 꺼내는 확장에 가까워 밑바닥 작업은 아니다.</p>
+          </section>
+
+          <!-- 5. 기획 B -->
+          <section id="s5">
+            <h2><span class="no">05</span>기획 B — 폰끼리 합주 <span class="pill a">신규</span> <span class="pill r">공수 대</span></h2>
+            <p class="sec-sub">사용 조건이 이미 정해져 있다 — <b>같은 공유기 또는 테더링, 즉 같은 통신망 안</b>. 이 조건이 합주의 가장 비싼 문제(원격 중계)를 없앤다.</p>
+
+            <h3>왜 같은 망이면 무료로 되는가</h3>
+            <ul>
+              <li>합주에서 오가는 건 오디오가 아니라 <b>시작·템포 같은 신호</b>뿐 — 각 폰이 자기 파트 소리는 직접 냄</li>
+              <li>같은 망 안에서는 WebRTC로 폰끼리 로컬 직접 연결 — 비싼 <b>TURN 중계 서버가 필요 없음</b></li>
+              <li>필요한 건 방을 잡아주는 시그널링뿐 — PeerJS 클라우드·Firebase 무료 티어·Supabase 무료 티어·Ably/Pusher 무료 티어 + 구글 무료 STUN으로 충분</li>
+              <li>신호가 LAN으로 직접 오가니 지연도 원격보다 낮음</li>
+            </ul>
+
+            <h3>합주 구조 — 지휘자 1대 + 연주자</h3>
+            <div class="flow">
+              <div class="step"><b>방 만들기</b><span>지휘자 폰이 방 코드 발급, 나머지는 코드로 참여</span></div>
+              <div class="step"><b>연결</b><span>시그널링으로 서로를 찾고 같은 망에서 직접 연결</span></div>
+              <div class="step"><b>파트 배정</b><span>드럼·베이스·멜로디 등 트랙을 폰마다 나눠 맡음</span></div>
+              <div class="step"><b>카운트인·시작</b><span>지휘자가 시작 신호를 보내 전원 동시 재생</span></div>
+              <div class="step"><b>재동기화</b><span>재생 중 주기적으로 위치를 맞춰 시계 오차를 바로잡음</span></div>
+            </div>
+            <ul>
+              <li><b>드리프트 대응이 핵심</b> — 망이 같아도 두 폰의 오디오 시계는 따로 돌아가 시간이 갈수록 어긋남. 마디 단위 재동기화를 설계에 포함</li>
+              <li><b>목표 수준을 정직하게</b> — "파트 나눠 같이 듣는 합주"는 안정적으로 가능. 박자가 소수점까지 맞는 정밀 합주는 폰·망 환경에 따라 편차가 있어 보장 범위를 UI에 명시</li>
+              <li><b>테더링 주의</b> — 핫스팟을 켠 폰은 연주+중계 두 일을 해 배터리·발열 부담이 큼. 가능하면 공유기 환경을 권장 문구로 안내</li>
+              <li><b>백그라운드 전환</b> — 폰이 화면을 끄거나 다른 앱으로 가면 오디오가 끊길 수 있음. 합주 중에는 화면 유지 안내 필요</li>
+            </ul>
+            <p class="small">단계적 접근: ① 2대 연결 PoC(시작 동기화만) → ② 파트 배정 + 재동기화 → ③ 방 관리 UI 완성. 공수: <b>대</b> — 연결·동기화·UI 전부 신규.</p>
+          </section>
+
+          <!-- 6. 기획 C -->
+          <section id="s6">
+            <h2><span class="no">06</span>기획 C — UX 편의성 · 고급화 <span class="pill t">점수 효과 최대</span></h2>
+            <p class="sec-sub">점수 평가에서 가장 낮은 두 항목(UX 6.0 · 사운드 6.5)을 직접 겨냥한다. 새 기능보다 "있는 기능을 제대로 쓰게"가 먼저다.</p>
+            <div class="grid2">
+              <div class="card">
+                <h3>UX 편의성</h3>
+                <ul>
+                  <li><b>발견성</b> — 작곡 도구(전조·코드)가 접힌 고급 영역 뒤에 있어 존재를 모름. 자주 쓰는 도구는 한 단계 위로, 처음 한 번은 힌트로 노출</li>
+                  <li><b>편집 가이드</b> — 편집 모드에 들어갔을 때 노트 추가·드래그·벨로시티 조작법을 그 자리에서 짧게 안내</li>
+                  <li><b>마무리 동선</b> — 내보내기 완료 토스트에 실제 파일명 표시, 모바일에서 공유 시트로 바로 저장하는 버튼</li>
+                  <li><b>자잘한 상처 제거</b> — 상단 프로젝트 이름 잘림(10px) 등 알려진 표시 문제 정리</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>사운드 고급화</h3>
+                <ul>
+                  <li><b>음색 큐레이션</b> — 원하는 실제 악기 우선 수집: 브러시 드럼·라틴 퍼커션·나일론 기타·어쿠스틱 베이스·로즈 피아노·스트링스</li>
+                  <li><b>폰트 검색·즐겨찾기</b> — SF2가 늘어나면 찾는 비용이 병목. 프리셋 검색과 즐겨찾기로 단축 <span class="pill n">미구현</span> <span class="small">(SF2 IndexedDB 저장·자동 매칭·빠른 선택은 구현됨 — I-3 부분 완료)</span></li>
+                  <li><b>리버브 프리셋</b> — 슬라이더에 더해 "방·홀·플레이트" 같은 감각적 프리셋으로 고급감 전달 (구현은 임펄스 교체 수준) <span class="pill t">구현 완료 — 공간 프리셋 4종 (2026-11-24)</span></li>
+                  <li><b>폰트 비교 확장</b> — 지금의 6장르 대조 청취를 큐레이션 검증 도구로 계속 활용</li>
+                </ul>
+              </div>
+            </div>
+            <div class="card" style="margin-top:14px">
+              <h3>연주 녹음 — 고급화의 큰 축 <span class="pill g">공수 대</span></h3>
+              <ul>
+                <li>폰 피아노·외부 입력 연주를 노트로 녹음 — 이미 합의된 다음 우선순위(#2)</li>
+                <li>녹음이 붙으면 루프·메트로놈 수요가 같이 오므로 <b>메트로놈을 녹음보다 먼저</b> 넣는 순서가 안전 (경쟁작 Online Sequencer도 녹음+메트로놈을 함께 제공)</li>
+                <li>녹음된 연주도 프로젝트·MIDI+CFG에 그대로 실려 나감 — 기획 A와 자연스럽게 연결</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- 7. 개선점 -->
+          <section id="s7">
+            <h2><span class="no">07</span>개선점 목록 — 우선순위 순</h2>
+            <p class="sec-sub">점수 기여도와 공수를 함께 본 순서다. 분류별로 좁혀 볼 수 있다.</p>
+            <div class="filters" role="group" aria-label="개선점 분류 필터">
+              <button class="on" data-f="all">전체</button>
+              <button data-f="ux">UX 편의성</button>
+              <button data-f="sound">고급화·사운드</button>
+              <button data-f="new">신규 기능</button>
+              <button data-f="stab">안정성·마무리</button>
+            </div>
+
+            <div class="imp" data-cat="ux">
+              <div class="imp-head"><span class="rank">I-1</span><h4>숨은 기능 드러내기 — 작곡 도구·편집법 발견성</h4><span class="pill a">UX</span><span class="pill n">공수 소~중</span><span class="pill t">효과 대</span></div>
+              <p>전조·코드 프리셋이 접힌 영역 뒤에 있고 편집 사용법 안내가 없어, <b>기능이 있어도 없는 것과 같은 상태</b>다. 도구 승격 배치 + 첫 진입 힌트만으로 UX 점수가 가장 싸게 오른다. 접는 영역 자체의 규칙은 <a href="#s10" style="color:var(--accent);font-weight:700">10. 접기 설계</a>에서 구체화했다 — 접되, 고를 때만 펼치고 고르면 다시 접는 방식이다.</p>
+            </div>
+            <div class="imp" data-cat="new">
+              <div class="imp-head"><span class="rank">I-2</span><h4>MIDI+CFG 짝 파일 내보내기·불러오기</h4><span class="pill a">신규</span><span class="pill n">공수 중</span><span class="pill t">효과 대</span><span class="pill r">미착수 — 우선순위 밀림</span></div>
+              <p>기획 A 본체. 저장·복원 5.5→9.0의 근거. <b>스키마 버전을 처음부터 박아 넣는 것</b>이 유일한 필수 조건 — 나중에 고치면 옛 파일 호환이 꼬인다. 대체 적용 표시 UI까지가 한 세트. <b>상태: 미착수</b> — 2026-11-24/25에 연주·반주 기능이 먼저 구현되면서 현재 우선순위에서는 뒤로 밀려 있다.</p>
+            </div>
+            <div class="imp" data-cat="sound">
+              <div class="imp-head"><span class="rank">I-3</span><h4>실제 악기 SF2 큐레이션 + 검색·즐겨찾기</h4><span class="pill g">고급화</span><span class="pill n">공수 중</span><span class="pill t">효과 중~대</span><span class="pill g">부분 완료</span></div>
+              <p>"소리 품질이 최우선"이라는 앱의 정체성에 직결. 브러시 드럼·라틴 퍼커션·나일론 기타·어쿠스틱 베이스·로즈·스트링스 순으로 수집하고, 256MB 상한 안에서 검증. 폰트 비교 기능으로 채택 여부를 귀로 판단. <b>진행 상태: 부분 완료</b> — SF2 IndexedDB 저장·자동 매칭·빠른 선택은 구현됐으나, 폰트 검색·즐겨찾기는 아직 미구현이다.</p>
+            </div>
+            <div class="imp" data-cat="stab">
+              <div class="imp-head"><span class="rank">I-4</span><h4>마무리 동선 — 토스트 파일명·모바일 공유 저장</h4><span class="pill n">마무리</span><span class="pill n">공수 소</span><span class="pill t">효과 중</span></div>
+              <p>내보내기는 되는데 "어디에 뭐가 저장됐는지"가 흐릿하면 고급스럽게 안 느껴진다. 완료 토스트에 실제 파일명, 모바일은 공유 시트 버튼 하나로 끝내기.</p>
+            </div>
+            <div class="imp" data-cat="ux">
+              <div class="imp-head"><span class="rank">I-5</span><h4>상단 프로젝트 이름 잘림 수정</h4><span class="pill a">UX</span><span class="pill n">공수 소</span><span class="pill t">효과 소</span></div>
+              <p>여러 빌드에서 반복 확인된 기존 표시 문제(10px 잘림). 작지만 <b>항상 눈에 보이는 자리</b>라 체감 완성도를 깎는다. 다른 UX 작업과 묶어서 처리.</p>
+            </div>
+            <div class="imp" data-cat="sound">
+              <div class="imp-head"><span class="rank">I-6</span><h4>메트로놈 → 연주 녹음 순서로 도입</h4><span class="pill g">고급화</span><span class="pill n">공수 대</span><span class="pill t">효과 대</span><span class="pill r">미착수</span></div>
+              <p>녹음(합의된 #2)은 크다. 메트로놈(공수 중)을 먼저 깔면 녹음 품질이 같이 오른다. 루프 재생은 녹음과 함께 검토 — 단독으로는 우선순위 뒤.</p>
+            </div>
+            <div class="imp" data-cat="new">
+              <div class="imp-head"><span class="rank">I-7</span><h4>폰 합주 — 2대 PoC부터 단계 도입</h4><span class="pill a">신규</span><span class="pill r">공수 대</span><span class="pill t">효과 중~대</span><span class="pill r">미착수</span></div>
+              <p>기획 B. 차별화 가치는 크지만 연결·동기화 리스크도 가장 크다. <b>CFG와 UX가 자리 잡은 뒤</b> 착수하고, PoC에서 드리프트 보정 감각을 먼저 확인한 뒤 본 개발 여부를 판단.</p>
+            </div>
+            <div class="imp" data-cat="stab">
+              <div class="imp-head"><span class="rank">I-8</span><h4>CFG 호환성 테스트 세트 고정</h4><span class="pill n">안정성</span><span class="pill n">공수 소</span><span class="pill t">효과 중</span><span class="pill r">미착수 — 우선순위 밀림</span></div>
+              <p>MIDI 왕복 검증을 했던 것처럼, CFG도 "내보내기→다른 환경에서 불러오기" 검증 세트를 고정해 둔다 — SF2 있음/없음/버전 다름 3케이스. 이식성을 표방하는 기능일수록 검증이 곧 신뢰다. <b>상태: 미착수</b> — I-2와 함께 현재 우선순위에서는 뒤로 밀려 있다.</p>
+            </div>
+            <div class="imp" data-cat="new">
+              <div class="imp-head"><span class="rank">I-9</span><h4>Web MIDI — 외부 건반 입력부터 단계 도입</h4><span class="pill a">신규</span><span class="pill n">공수 중</span><span class="pill t">효과 중~대</span><span class="pill r">미착수</span></div>
+              <p>기획 D. <b>입력(건반 → 앱 SF2)부터</b> 붙이고, 연주 녹음(I-6)의 입력원으로 연결한 뒤, 출력(앱 → 외부 신스·샘플러)은 그 다음 판단. 지원 환경(안드로이드·데스크톱 크롬)을 UI에 명시하고, 미지원 브라우저에서는 메뉴를 숨긴다. 자세한 범위는 <a href="#s11" style="color:var(--accent);font-weight:700">11. 기획 D — Web MIDI</a>에 정리했다.</p>
+            </div>
+            <div class="imp" data-cat="sound">
+              <div class="imp-head"><span class="rank">I-10</span><h4>연주 모드 — 기타 스트럼 + 건반 연주 (기획 E)</h4><span class="pill g">고급화</span><span class="pill n">공수 중~대</span><span class="pill t">효과 중~대</span><span class="pill t">구현 완료 (2026-11-24)</span></div>
+              <p>기획 E. <b>구현 완료</b> — 연주 모드 패널에서 배경 반주 루프 재생과 건반 자유 연주를 동시에 재생하고, 초보용 코드 버튼 간편 연주와 건반 코드톤 표시를 제공한다. 기타는 코드 버튼 래치 + 6줄 쓸기로 스트럼을 내며, 쓸기 방향·속도로 줄 순서와 세기를 조절한다. 연주를 노트로 남기는 연주 녹음(I-6)은 아직 미구현으로 별도 남는다. 자세한 범위는 <a href="#s12" style="color:var(--accent);font-weight:700">12. 기획 E — 연주 모드</a>에 정리했다.</p>
+            </div>
+            <div class="imp" data-cat="sound">
+              <div class="imp-head"><span class="rank">I-11</span><h4>배경 시간 지정 — 프리셋·직접 입력</h4><span class="pill g">고급화</span><span class="pill t">구현 완료 (2026-11-24)</span></div>
+              <p>연주 모드와 함께 추가. 프리셋(30초·1분·2분·3분·5분)과 초 단위 직접 입력으로 배경 길이를 정한다. 재생·WAV·MP3에 적용되며 곡을 반복해 시간을 채우고 마디 경계에서 끝나며 마지막 2초는 페이드아웃된다. 한계: MP4는 반복 길이는 반영되나 종료 페이드는 미적용.</p>
+            </div>
+            <div class="imp" data-cat="sound">
+              <div class="imp-head"><span class="rank">I-12</span><h4>휴머나이즈 + 리버브 공간 프리셋</h4><span class="pill g">고급화</span><span class="pill t">구현 완료 (2026-11-24)</span></div>
+              <p>전자피아노 반주 발전 작업. 휴머나이즈는 벨로시티·타이밍을 노트마다 고정값(결정적)으로 흔들며 기본 켜짐·강도 50%, 재생·전 오디오 렌더 경로에 적용되고 MIDI 내보내기는 원본을 유지한다. 리버브 공간 프리셋 4종(기본·작은 방·콘서트홀·플레이트)을 함께 제공한다.</p>
+            </div>
+            <div class="imp" data-cat="sound">
+              <div class="imp-head"><span class="rank">I-13</span><h4>반주 패턴팩 6종</h4><span class="pill g">고급화</span><span class="pill t">구현 완료 (2026-11-24)</span></div>
+              <p>전자피아노 반주 발전 작업. 블록 코드·아르페지오 상행·아르페지오 상하행·알버티풍 분산·재즈 컴핑·발라드 브로큰 6종. 코드(패드) 트랙만 재생성하며, 코드 진행 정보가 있는 템플릿 프로젝트에서만 활성화된다.</p>
+            </div>
+            <div class="imp" data-cat="new">
+              <div class="imp-head"><span class="rank">I-14</span><h4>구간 연결 (송 모드)</h4><span class="pill a">신규</span><span class="pill t">구현 완료 (2026-11-24)</span></div>
+              <p>전자피아노 반주 발전 작업. 현재 곡을 구간으로 등록해 인트로·벌스·코러스 등으로 배치·반복한다. 재생·내보내기 전체에 적용되고, 상한은 512마디이며, 구간·배치는 프로젝트 저장에 포함된다.</p>
+            </div>
+            <div class="imp" data-cat="ux">
+              <div class="imp-head"><span class="rank">I-15</span><h4>악기 연주 토글 — 운송 바에서 켜고 끄기</h4><span class="pill a">UX</span><span class="pill t">구현 완료 (2026-11-25)</span></div>
+              <p>운송 바 토글 하나로 건반·코드 버튼·스트럼의 연주 입력을 잠그고 푼다. <b>기본값은 잠금</b> — 화면이 길어 스크롤 도중 건반을 지나쳐 눌러도 소리가 나지 않고 그대로 스크롤된다. 연주 모드를 켜면 이 토글도 자동으로 함께 켜진다. 노트 편집용 피아노롤은 토글과 무관하게 동작한다.</p>
+            </div>
+            <div class="imp" data-cat="sound">
+              <div class="imp-head"><span class="rank">I-16</span><h4>연주 악기 빠른 선택 4종</h4><span class="pill g">고급화</span><span class="pill t">구현 완료 (2026-11-25)</span></div>
+              <p>피아노·기타·오카리나·드럼 중 <b>하나만 고르는 단일 선택</b> — 보통 연주 악기는 하나만 쓰기 때문이다. 건반·코드 버튼·스트럼이 전부 고른 악기 소리로 울린다. 드럼을 고르면 건반이 드럼 패드 맵으로 바뀌고, 오카리나는 전용 음색이 없을 때 가까운 음색으로 대체해 그 사실을 표시한다.</p>
+            </div>
+          </section>
+
+          <!-- 8. 실행 순서 -->
+          <section id="s8">
+            <h2><span class="no">08</span>실행 순서 — 4단계</h2>
+            <p class="sec-sub">점수가 싸게 오르는 것부터, 리스크가 큰 것은 검증 게이트를 두고 뒤에.</p>
+            <div class="card">
+              <div class="phase">
+                <div class="ph-tag">PHASE 1<small>바로 · 공수 소~중</small></div>
+                <div>
+                  <h4>UX 응급처치</h4>
+                  <ul>
+                    <li>작곡 도구 발견성 개선 + 편집 모드 첫 진입 힌트 (I-1)</li>
+                    <li>토스트 파일명·모바일 공유 저장 버튼 (I-4)</li>
+                    <li>프로젝트 이름 잘림 수정 (I-5)</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="phase">
+                <div class="ph-tag">PHASE 2<small>핵심 · 공수 중</small></div>
+                <div>
+                  <h4>MIDI+CFG 출시</h4>
+                  <ul>
+                    <li>CFG 스키마 v1 확정 (버전·SF2 정보·리버브·템포·전조·코드)</li>
+                    <li>짝 파일 내보내기/불러오기 + SF2 없음 시 역할 대체와 표시 (I-2) <span class="pill r">미착수 — 우선순위 밀림</span></li>
+                    <li>호환성 검증 3케이스 고정 (I-8) <span class="pill r">미착수 — 우선순위 밀림</span></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="phase">
+                <div class="ph-tag">PHASE 3<small>고급화 · 공수 중~대</small></div>
+                <div>
+                  <h4>사운드와 녹음</h4>
+                  <ul>
+                    <li>실제 악기 SF2 큐레이션 + 검색·즐겨찾기 (I-3) <span class="pill g">부분 완료</span> — SF2 IndexedDB 저장·자동 매칭·빠른 선택은 구현, 폰트 검색·즐겨찾기 미구현</li>
+                    <li>리버브 프리셋(방·홀·플레이트) <span class="pill t">완료 — 공간 프리셋 4종 (2026-11-24)</span></li>
+                    <li>휴머나이즈 + 리버브 프리셋 (I-12) <span class="pill t">완료 (2026-11-24)</span></li>
+                    <li>반주 패턴팩 6종 (I-13) <span class="pill t">완료 (2026-11-24)</span></li>
+                    <li>구간 연결 (송 모드) (I-14) <span class="pill t">완료 (2026-11-24)</span></li>
+                    <li>Web MIDI 입력 연결 — 연주 녹음의 입력원으로 함께 도입 (I-9) <span class="pill n">미구현</span></li>
+                    <li>메트로놈 → 연주 녹음 (I-6) <span class="pill n">미구현</span></li>
+                    <li>연주 모드(기타 스트럼 + 건반) (I-10) <span class="pill t">완료 (2026-11-24)</span> — 배경 시간 지정(I-11) 포함. 연주 녹음(I-6)과의 연결은 미구현으로 남음</li>
+                    <li>악기 연주 토글 (I-15) <span class="pill t">완료 (2026-11-25)</span></li>
+                    <li>연주 악기 빠른 선택 4종 (I-16) <span class="pill t">완료 (2026-11-25)</span></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="phase">
+                <div class="ph-tag">PHASE 4<small>도전 · 공수 대</small></div>
+                <div>
+                  <h4>폰 합주</h4>
+                  <ul>
+                    <li>2대 연결 PoC — 무료 시그널링 + 같은 망 직접 연결, 시작 동기화 확인</li>
+                    <li>드리프트 재동기화 검증 후 본 개발 판단</li>
+                    <li>파트 배정·방 관리 UI, 테더링·백그라운드 안내 문구</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 9. 리스크 -->
+          <section id="s9">
+            <h2><span class="no">09</span>리스크·한계 — 미리 적어두는 것</h2>
+            <div class="grid2">
+              <div class="card">
+                <h3>CFG 쪽</h3>
+                <ul>
+                  <li>CFG는 SF2 <b>파일 자체를 담지 않음</b> — 받는 기기에 SF2가 없으면 완전 복원이 아닌 대체 복원. 이 차이를 불러오기 화면에서 숨기지 말 것</li>
+                  <li>짝 파일이 흩어지면(MIDI만 전달 등) 복원력이 사라짐 — 파일명에 같은 접두사를 강제해 짝을 알아보기 쉽게</li>
+                  <li>스키마 변경은 버전업으로만 — v1 파일을 영원히 읽을 수 있어야 함</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>합주 쪽</h3>
+                <ul>
+                  <li>무료 시그널링은 남의 서버다 — 서비스 종료·정책 변경 시 방 잡기가 막힘. 시그널링 교체가 쉬운 구조로 추상화해 둘 것</li>
+                  <li>같은 망 전제가 깨지면(서로 다른 통신사 원격) TURN이 필요해져 무료 전제가 무너짐 — 지원 범위를 "같은 망"으로 명시</li>
+                  <li>폰 기종별 오디오 지연 편차 — 지휘자 기준 보정값을 기기마다 저장하는 보정 단계가 필요할 수 있음</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Web MIDI 쪽</h3>
+                <ul>
+                  <li>브라우저 지원이 갈림 — 안드로이드 크롬·데스크톱 크롬은 되지만 <b>사파리(iOS 포함)는 지금 기준으로 미지원</b>. iOS 사용자에게는 없는 기능이 되므로, 지원 범위를 기능 옆에 명시하고 미지원 환경에서는 메뉴 자체를 숨길 것</li>
+                  <li>연결할 때 브라우저가 권한을 묻고 HTTPS에서만 동작 — 앱은 HTTPS라 조건은 충족하지만, 권한 거부 시 다시 켜는 경로를 안내해야 함</li>
+                  <li>블루투스 MIDI(BLE)는 기기별 연결 안정성·지연 편차가 큼 — 유선(USB-C OTG)을 기준 경로로 안내하고 BLE는 검증된 기기부터</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>연주 모드 쪽</h3>
+                <ul>
+                  <li>터치로는 실제 기타의 줄 감촉·운지법을 재현할 수 없음 — 연주 모드는 운지 연습이 아니라 <b>연주 놀이</b>로 성격을 분명히 할 것</li>
+                </ul>
+              </div>
+            </div>
+            <div class="note-box" style="margin-top:14px">
+              <b>범위 밖으로 둔 것 —</b> 네이티브 앱 전환(Android 우선 검토 중이나 별도 결정), 장르 인식 세트 추천(결정 대기 중), 사이트·깃허브 재동기화(운영 작업)는 이 기획서의 평가·일정에서 제외했다. 점수와 단계는 웹앱 본체 기준이다.
+            </div>
+          </section>
+
+          <!-- 10. 접기 설계 -->
+          <section id="s10">
+            <h2><span class="no">10</span>접기 설계 — 평소엔 연주 화면만, 고를 때만 펼치기</h2>
+            <p class="sec-sub">템플릿 16개 그리드, SF2 목록, 저장 목록처럼 <b>고르는 순간에만 필요한 영역</b>이 폰 화면을 상시 차지하고 있다. 원칙은 하나다 — 평소엔 한 줄 요약만 보이고, 누르면 펼쳐서 고르고, 고르면 다시 접힌다. 설정이 어려울 수 있는 사용자를 위해 <b>두 가지 모드</b>를 둔다.</p>
+
+            <h3>두 가지 모드</h3>
+            <div class="grid2">
+              <div class="card">
+                <h3>전체 펼침 모드 <span class="pill t">기본값</span></h3>
+                <ul>
+                  <li>모든 영역이 처음부터 펼쳐진 상태 — 지금 앱과 같은 모습</li>
+                  <li>접힌 UI에 익숙하지 않은 사용자, 처음 쓰는 사람이 <b>기능이 어디 있는지</b>를 눈으로 확인할 수 있음</li>
+                  <li>개별 접기 버튼은 비활성 — 화면이 멋대로 접혀서 당황할 일이 없음</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>사용자 접음 모드 <span class="pill a">익숙해지면</span></h3>
+                <ul>
+                  <li>접을 수 있는 영역은 기본 접힘, 한 줄 요약만 표시</li>
+                  <li>각 영역을 <b>항목별로 따로</b> 펼치고 접을 수 있음 — 하나를 펼쳤다고 나머지가 따라 열리지 않음</li>
+                  <li>선택이 끝난 영역(템플릿 고르기 등)은 <b>자동으로 다시 접힘</b></li>
+                  <li>모드 선택은 설정에 한 번만 — 기기에 기억해 다음 실행에도 유지</li>
+                </ul>
+              </div>
+            </div>
+            <p class="small" style="margin-top:10px">모드 전환 위치: 설정 영역 상단의 토글 하나. 어느 모드에서든 아래 "접지 않는 것"은 항상 그대로 보인다.</p>
+
+            <h3>항목별 접기 규칙</h3>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>영역</th><th>접힌 상태 (한 줄)</th><th>펼치면</th><th>전환 규칙</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><b>장르 템플릿</b></td>
+                    <td data-k="접힌 상태">현재 템플릿: 재즈 스윙 + [바꾸기]</td>
+                    <td data-k="펼치면">16개 그리드 + 폰트 비교 구간 선택(고급 접기 안)</td>
+                    <td data-k="전환 규칙">템플릿을 고르는 즉시 자동 접힘. 효과 가장 큼 — 16개 버튼이 상시 차지하던 공간 회수</td>
+                  </tr>
+                  <tr>
+                    <td><b>SF2 보관</b></td>
+                    <td data-k="접힌 상태">저장된 폰트 N개 + [SF2 추가] 버튼만</td>
+                    <td data-k="펼치면">폰트 목록·역할 표시·삭제</td>
+                    <td data-k="전환 규칙">평소엔 "뭐가 추가됐는지"만 보이면 충분. 추가·삭제 작업이 끝나면 접힘</td>
+                  </tr>
+                  <tr>
+                    <td><b>프로젝트 저장 목록</b></td>
+                    <td data-k="접힌 상태">저장된 프로젝트 N개 + [목록 보기]</td>
+                    <td data-k="펼치면">프로젝트 목록 (불러오기·삭제)</td>
+                    <td data-k="전환 규칙">이름 입력란 + 저장/다른 이름 저장 버튼 + 저장 상태 표시는 접지 않고 그대로</td>
+                  </tr>
+                  <tr>
+                    <td><b>길잡이 바</b></td>
+                    <td data-k="접힌 상태">한 줄 요약 + [길잡이 다시 보기]</td>
+                    <td data-k="펼치면">3단계 전체 안내</td>
+                    <td data-k="전환 규칙">처음엔 3단계 풀 표시, 흐름을 한 번 마치면 자동으로 한 줄 요약으로 전환</td>
+                  </tr>
+                  <tr>
+                    <td><b>리버브 슬라이더</b> <span class="small">(선택)</span></td>
+                    <td data-k="접힌 상태">아이콘 + 현재 값(%)</td>
+                    <td data-k="펼치면">아이콘을 누르면 팝업으로 슬라이더</td>
+                    <td data-k="전환 규칙">운송 바에서 한 줄 더 줄이는 안. 자주 만지는 사람은 불편할 수 있어 마지막 우선순위</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>접지 않는 것 — 연주 작업 공간</h3>
+            <ul>
+              <li><b>빠른 변경 바</b> (역할 칩 + 내장 빠른 선택) — 연주 중 한 번에 바꿔야 해서 상시 노출</li>
+              <li><b>건반</b> — 앱의 본체. 접기 대상이 아님</li>
+              <li><b>재생/정지</b> 운송 버튼 — 언제든 즉시 닿아야 함</li>
+              <li><b>프로젝트 저장 버튼과 상태 표시</b> — 미저장 여부를 숨기면 I-4·안정성 작업과 충돌</li>
+            </ul>
+
+            <h3>동작 데모 — 눌러서 확인</h3>
+            <div class="card">
+              <div class="demo-bar" role="group" aria-label="접기 모드 전환">
+                <span class="lbl">모드</span>
+                <button type="button" data-mode="all">전체 펼침</button>
+                <button type="button" data-mode="user" class="on">사용자 접음</button>
+              </div>
+              <div id="fold-demo">
+                <div class="drow" data-row="tpl">
+                  <button type="button" class="drow-head" aria-expanded="false">
+                    <span class="dname">장르 템플릿</span>
+                    <span class="dstat">현재 템플릿: <b id="tpl-cur">재즈 스윙</b></span>
+                    <span class="chev" aria-hidden="true">▾</span>
+                  </button>
+                  <div class="drow-body">
+                    <div class="gchips" role="group" aria-label="템플릿 선택 예시">
+                      <button type="button" class="sel">재즈 스윙</button>
+                      <button type="button">록</button>
+                      <button type="button">발라드</button>
+                      <button type="button">트로트</button>
+                      <button type="button">EDM</button>
+                      <button type="button">보사</button>
+                    </div>
+                    <p>실제 앱에서는 16개 전체가 그리드로 열린다. 하나를 고르면 — 사용자 접음 모드에서는 — 이 영역이 바로 다시 접힌다.</p>
+                  </div>
+                </div>
+                <div class="drow" data-row="sf2">
+                  <button type="button" class="drow-head" aria-expanded="false">
+                    <span class="dname">SF2 보관</span>
+                    <span class="dstat">저장된 폰트 3개 · [SF2 추가] 버튼만 상시 표시</span>
+                    <span class="chev" aria-hidden="true">▾</span>
+                  </button>
+                  <div class="drow-body">
+                    <ul class="dlist">
+                      <li>FluidR3.sf2 — 기본 폰트</li>
+                      <li>GeneralUser-GS.sf2 — 비교 청취용</li>
+                      <li>Arachno.sf2 — 비교 청취용</li>
+                    </ul>
+                    <p>목록·역할·삭제는 펼쳤을 때만. 평소엔 개수와 추가 버튼이면 충분하다.</p>
+                  </div>
+                </div>
+                <div class="drow" data-row="proj">
+                  <button type="button" class="drow-head" aria-expanded="false">
+                    <span class="dname">프로젝트 저장 목록</span>
+                    <span class="dstat">저장된 프로젝트 2개</span>
+                    <span class="chev" aria-hidden="true">▾</span>
+                  </button>
+                  <div class="drow-body">
+                    <ul class="dlist">
+                      <li>가을 연습곡 — 불러오기 · 삭제</li>
+                      <li>트로트 반주 시도 — 불러오기 · 삭제</li>
+                    </ul>
+                    <p>이름 입력란과 저장 버튼, 저장 상태는 이 목록과 별개로 항상 보인다.</p>
+                  </div>
+                </div>
+                <div class="drow" data-row="guide">
+                  <button type="button" class="drow-head" aria-expanded="false">
+                    <span class="dname">길잡이 바</span>
+                    <span class="dstat">템플릿 고르기 → 파트 연주 → 편집·저장 (완료)</span>
+                    <span class="chev" aria-hidden="true">▾</span>
+                  </button>
+                  <div class="drow-body">
+                    <ul class="dlist">
+                      <li>1단계 — 템플릿 고르기</li>
+                      <li>2단계 — 파트별로 들어보고 연주하기</li>
+                      <li>3단계 — 편집 모드에서 다듬고 저장하기</li>
+                    </ul>
+                    <p>처음 한 번은 이 3단계가 펼쳐진 채로 안내하고, 끝까지 마치면 위 한 줄 요약으로 접힌다.</p>
+                  </div>
+                </div>
+              </div>
+              <p class="small" style="margin-top:12px;margin-bottom:0">실제 앱 화면이 아니라, 접기 동작 방식을 보여주는 예시다. 전체 펼침 모드에서는 모든 영역이 열리고 개별 접기 버튼이 잠긴다.</p>
+            </div>
+
+            <div class="note-box" style="margin-top:14px">
+              <b>구현 메모 —</b> 접기 상태는 기기에 기억한다(모드 선택 + 영역별 펼침 여부). 단, 전체 펼침 모드로 바꾸면 영역별 상태와 무관하게 전부 펼친다. 기존 <b>I-1(발견성)</b>과 한 세트로 Phase 1에서 처리하는 것이 순서상 맞다 — 접어서 숨기는 것과 처음 한 번 힌트로 보여주는 것이 짝을 이뤄야 "접었더니 못 찾는" 문제가 생기지 않는다.
+            </div>
+          </section>
+
+          <!-- 11. 기획 D — Web MIDI -->
+          <section id="s11">
+            <h2><span class="no">11</span>기획 D — Web MIDI <span class="pill a">신규</span> <span class="pill n">공수 중</span></h2>
+            <p class="sec-sub">브라우저가 미디 기기(건반·샘플러·신스)와 직접 주고받는 표준 API다. 폰 자체는 이미 기기를 연결할 수 있지만, <b>우리 앱은 아직 Web MIDI를 붙이지 않았다</b> — 앱에서 쓰려면 이 기능 추가가 필요하다.</p>
+
+            <h3>먼저 분명히 할 것 — 오가는 건 신호뿐</h3>
+            <ul>
+              <li>Web MIDI로 오가는 건 <b>노트(음) 신호</b>다. 소리 자체는 보내지 않는다 — 소리는 앱의 SF2가 내거나, 외부 기기가 낸다</li>
+              <li>그래서 앱 안의 SF2 샘플러와 역할이 겹치지 않는다. 소리만 필요하면 외부 기기 없이 폰 자체가 샘플러고, Web MIDI는 <b>실제 건반의 손맛과 외부 기기의 소리</b>를 가져오는 통로다</li>
+              <li>보안 조건: HTTPS에서만 동작하고 연결할 때 브라우저가 권한을 묻는다 — 앱은 HTTPS로 배포 중이라 조건은 이미 맞는다</li>
+            </ul>
+
+            <h3>방향 두 가지</h3>
+            <div class="grid2">
+              <div class="card">
+                <h3>입력 — 건반 → 앱 <span class="pill t">먼저 도입</span></h3>
+                <ul>
+                  <li>미디 건반을 치면 앱의 SF2 소리가 남 — 폰 화면 건반 대신 실제 건반으로 연주</li>
+                  <li>입력 경로는 기존 폰 피아노와 합류 — 빠른 변경 바의 프리셋 교체, 리버브가 그대로 적용됨</li>
+                  <li>연주 녹음(I-6)이 붙으면 가장 자연스러운 <b>녹음 입력원</b>이 됨 — 그래서 Phase 3에서 녹음과 함께 도입</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>출력 — 앱 → 외부 기기 <span class="pill g">후순위</span></h3>
+                <ul>
+                  <li>앱의 노트·템플릿 재생을 외부 신스·하드웨어 샘플러 소리로 냄</li>
+                  <li>트랙마다 출력 대상을 고르는 UI와 기기별 지연 보정이 따라붙어 입력보다 일이 큼</li>
+                  <li>입력 도입 후 수요를 보고 판단 — 처음부터 양방향을 다 열지 않음</li>
+                </ul>
+              </div>
+            </div>
+
+            <h3>연결 방식</h3>
+            <ul>
+              <li><b>USB-C OTG (유선)</b> — 클래스 컴플라이언트(별도 드라이버가 필요 없는) 기기면 케이블 하나로 연결. 지연이 가장 적고 안정적이라 기준 경로로 안내</li>
+              <li><b>블루투스 MIDI (BLE)</b> — 케이블 없이 연결 가능. 다만 기기마다 연결 안정성과 지연 편차가 있어, 검증된 조합부터 안내하는 방식으로 시작</li>
+            </ul>
+
+            <h3>지원 범위 — 되는 곳과 안 되는 곳</h3>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>환경</th><th>Web MIDI</th><th>비고</th></tr></thead>
+                <tbody>
+                  <tr><td>안드로이드 크롬</td><td data-k="지원"><span class="o">지원</span></td><td data-k="비고">주 사용 환경(폰). 사용자의 폰 연주가 바로 이 경우</td></tr>
+                  <tr><td>데스크톱 크롬·엣지</td><td data-k="지원"><span class="o">지원</span></td><td data-k="비고">PC에서 건반을 붙여 쓰는 경우까지 같은 구현으로 커버</td></tr>
+                  <tr><td>사파리 (iOS 포함)</td><td data-k="지원"><span class="x">미지원</span></td><td data-k="비고">지금 기준. iOS에서는 기능 자체가 열리지 않음 — 메뉴를 숨기고 이유를 한 줄로 안내</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>합주와 헷갈리지 않기 — 1폰 + 건반이 실속 조합</h3>
+            <ul>
+              <li>듣기만 할 목적이면 폰 1대가 낫다 — 시계가 하나라 동기화가 완벽하고 설정도 없다. 여러 폰 합주(기획 B)는 "각자 파트를 맡아 함께 연주하는 경험"을 위한 옵션이다</li>
+              <li><b>미디 건반 + 폰 1대</b>면 실제 건반의 연주감, 완벽한 동기화, SF2 소리를 한 번에 가져간다 — Web MIDI 도입의 1차 수혜가 이 조합이다</li>
+              <li>합주와도 결합된다 — 합주 참가자가 각자 자기 폰에 건반을 붙이면, 재생만 하는 파트가 아니라 <b>자기 파트를 직접 치는 합주</b>가 된다. 단, 이는 합주 본 개발 이후의 확장으로 둔다</li>
+            </ul>
+
+            <h3>도입 범위</h3>
+            <div class="flow">
+              <div class="step"><b>1단계 · 입력 MVP</b><span>노트 온/오프·벨로시티 수신, 기기 선택 UI와 연결 상태 표시. 폰 피아노 입력과 같은 경로로 합류</span></div>
+              <div class="step"><b>2단계 · 녹음 연결</b><span>건반 연주를 연주 녹음(I-6)의 입력원으로. 서스테인 페달 같은 컨트롤러 반영 범위를 이때 정함</span></div>
+              <div class="step"><b>3단계 · 출력 검토</b><span>트랙별 외부 기기 출력. 수요와 기기 검증 결과를 보고 착수 여부 판단</span></div>
+            </div>
+            <ul>
+              <li>권한은 기본 입출력까지만 — 기기 설정 덤프 같은 SysEx 권한은 요청하지 않는다. 지금 기능에 필요 없고, 권한 범위가 좁을수록 사용자가 안심하고 허용한다</li>
+              <li>연결이 끊기면(케이블 분리·BLE 해제) 화면 건반 입력으로 조용히 복귀하고, 끊김을 토스트 한 줄로만 알림 — 연주가 중단되지 않는 것이 우선</li>
+            </ul>
+            <p class="small">공수: <b>중</b> — API 자체는 단순하고, 본체는 기기·브라우저 조합 검증과 연결 상태 UX다. 개선점 <b>I-9</b>, 실행은 Phase 3(연주 녹음과 함께).</p>
+          </section>
+
+          <!-- 12. 기획 E — 연주 모드 -->
+          <section id="s12">
+            <h2><span class="no">12</span>기획 E — 연주 모드 (기타 스트럼 + 건반) <span class="pill t">구현 완료 (2026-11-24)</span> <span class="pill n">공수 중~대</span></h2>
+            <p class="sec-sub">출발점은 유튜브 기타 커버 영상이다. 템플릿을 재생하고 편집만 하는 데서 한 걸음 더 — <b>악기를 골라 직접 연주하는 모드</b>를 둔다. 건반과 기타, 두 악기가 대상이다. <b>상태: 2026-11-24 구현 완료, 2026-11-25 확장</b> — 연주 모드 패널, 기타 스트럼, 배경 시간 지정에 더해 악기 연주 토글과 연주 악기 빠른 선택 4종까지 아래 서술대로 들어갔다. 친 연주를 노트로 남기는 연주 녹음(I-6) 연결만 미구현으로 남는다.</p>
+
+            <h3>건반 — 배경 반주 위 자유 연주 <span class="pill t">구현 완료</span></h3>
+            <ul>
+              <li>연주 모드 패널을 켜면 <b>배경 반주가 루프로 재생되는 동안 건반을 자유롭게 연주</b>할 수 있다 — 배경과 건반이 동시에 울리고, 배경을 멈춰도 방금 누른 음은 끊기지 않는다</li>
+              <li>건반은 새 건반을 만들지 않고 <b>기존 건반을 그대로</b> 쓴다. 악기 선택·프리셋·리버브 경로도 지금과 같다</li>
+              <li><b>초보용 간편 연주</b> — 현재 곡의 코드 진행에서 가져온 코드 버튼을 누르면 코드가 울리고, 재생 중인 마디의 코드톤이 건반에 표시돼 따라 누르기 쉽다</li>
+              <li>친 연주를 노트로 남기는 부분은 <b>연주 녹음(I-6)</b>과 연결할 몫으로 남는다 — 아직 미구현</li>
+            </ul>
+
+            <h3>배경 시간 지정 <span class="pill t">구현 완료</span></h3>
+            <ul>
+              <li>배경 길이를 시간으로 정한다 — 프리셋 <b>30초·1분·2분·3분·5분</b>과 초 단위 직접 입력</li>
+              <li>곡을 반복해 지정 시간을 채우고 <b>마디 경계에서 종료</b>, 마지막 <b>2초는 페이드아웃</b>된다. 재생·WAV·MP3에 적용</li>
+              <li>한계 — MP4는 반복 길이는 반영되나 종료 페이드는 미적용 (실시간 녹화 방식)</li>
+            </ul>
+
+            <h3>악기 연주 토글 <span class="pill t">구현 완료 (2026-11-25)</span></h3>
+            <ul>
+              <li>운송 바의 <b>'악기 연주' 토글</b>로 건반·코드 버튼·스트럼 입력을 켜고 끈다</li>
+              <li><b>기본값은 잠금</b> — 화면이 길어 스크롤 도중 건반을 지나쳐 눌러도 소리가 나지 않고, 건반 위에서는 그대로 스크롤된다 (건반 오작동 방지)</li>
+              <li>연주 모드와 <b>연동</b> — 연주 모드를 켜면 토글도 자동으로 켜진다. 배경을 깔고 연주하러 건반까지 스크롤로 이동할 필요가 없다</li>
+            </ul>
+
+            <h3>연주 악기 빠른 선택 4종 <span class="pill t">구현 완료 (2026-11-25)</span></h3>
+            <ul>
+              <li><b>피아노·기타·오카리나·드럼</b> — 특성이 완전히 다른 4종만 두고, 보통 연주 악기는 하나만 쓰므로 <b>단일 선택</b>으로 고른다</li>
+              <li>건반·코드 버튼·스트럼이 전부 고른 악기 소리로 울린다</li>
+              <li><b>드럼</b>은 건반이 드럼 패드 맵으로 바뀐다. <b>오카리나</b>는 전용 음색이 없을 때 가까운 음색으로 대체하고 그 사실을 표시한다</li>
+            </ul>
+
+            <h3>기타 — 코드 래치 + 줄 쓸기 스트럼 <span class="pill t">구현 완료</span></h3>
+            <div class="flow">
+              <div class="step"><b>코드 선택</b><span>코드 버튼을 누르면 그 코드가 잡힌 상태로 고정(래치) — 한 손이 자유로워짐</span></div>
+              <div class="step"><b>줄 쓸기</b><span>줄 6개 영역을 손가락으로 쓸면 줄 순서대로 음이 살짝씩 어긋나며 울림</span></div>
+              <div class="step"><b>스트럼</b><span>위로 쓸면 역순으로 울리고, 쓸어치는 속도가 세기(벨로시티)가 됨</span></div>
+              <div class="step"><b>겹쳐 연주</b><span>배경 루프가 도는 중에도 스트럼이 겹쳐 울리고, 배경을 멈춰도 끊기지 않음</span></div>
+            </div>
+            <ul>
+              <li><b>코드는 템플릿에서 가져온다</b> — 현재 템플릿의 코드 진행을 그대로 읽어와, 곡에 맞는 코드 버튼이 자동으로 깔린다. 사용자가 코드를 외워서 입력할 필요가 없음</li>
+              <li><b>소리는 기존 경로 그대로</b> — 새 합성 방식을 만들지 않고, 지금 있는 SF2 기타 프리셋 경로로 소리를 낸다. 나일론 기타 등 큐레이션(I-3)이 쌓이면 스트럼 소리도 같이 좋아짐</li>
+              <li><b>세기 반영은 쓸기 속도 기준</b> — 빠르게 쓸면 세게, 천천히 쓸면 약하게. 줄 감촉 같은 정밀한 조절은 대상이 아니다(아래 한계 참조)</li>
+            </ul>
+
+            <h3>성격과 한계 — 운지 연습이 아니라 연주 놀이</h3>
+            <ul>
+              <li>실제 기타의 <b>운지법·줄 감촉을 재현하는 기능이 아니다</b> — 터치 화면으로는 그 감촉 자체를 만들 수 없다</li>
+              <li>대신 지향점은 <b>연주 놀이</b>다. 코드를 잡는 법을 몰라도, 코드 버튼 하나와 쓸기 한 번으로 기타를 치는 재미를 느끼는 것 — 초보가 재미로 치는 용도이며, 그 점을 기능의 한계로 명시한다</li>
+              <li>건반도 같은 성격이다 — 연주 실력을 겨루는 도구가 아니라, 고른 악기 소리로 직접 쳐보는 경험이 목적이다</li>
+            </ul>
+
+            <h3>실행 순서 — 연주 모드는 구현 완료, 녹음 연결은 남음</h3>
+            <div class="flow">
+              <div class="step"><b>연주 모드로 친다</b><span>배경 반주 루프 위에서 건반을 치거나, 코드를 래치하고 줄을 쓸어 스트럼 — 구현 완료</span></div>
+              <div class="step"><b>노트로 기록된다</b><span>연주 녹음(I-6)이 친 연주를 노트로 남김 — 미구현</span></div>
+              <div class="step"><b>편집에서 다듬는다</b><span>기록된 노트를 편집 모드에서 고치고 프로젝트로 저장 — 녹음 연결 후</span></div>
+            </div>
+            <ul>
+              <li>당초에는 Phase 3에서 연주 녹음(I-6)과 한 세트로 도입할 계획이었으나, <b>연주 모드 본체(배경 루프 + 자유 연주 + 스트럼 + 시간 지정)를 먼저 구현</b>했다. 녹음 연결은 I-6 도입 시 붙는다</li>
+              <li>Web MIDI 입력(I-9)으로 실제 건반을 붙인 경우도 같은 흐름에 합류한다 — 입력 장치만 다르고 기록·편집 경로는 같다</li>
+            </ul>
+            <p class="small">공수: <b>중~대</b> — 건반 쪽은 기존 건반 재사용이 본체라 가볍지만, 기타 스트럼 UI(래치·쓸기 판정·줄별 지연·속도→벨로시티 변환)는 신규 작업이었다. 개선점 <b>I-10</b> · 배경 시간 지정은 <b>I-11</b>.</p>
+          </section>
+
+          <footer class="doc">
+            MIDI 앱 기획서 v1.4 · 2026-11-25 · 근거: 경쟁작 3종 목적·기능 비교 및 공개 불만 조사, 반영 완료된 3종 개선(미저장 보호·MIDI 왕복·리버브) 검증 결과, MIDI+CFG·같은 망 합주·Web MIDI 기술 검토. v1.1에서 10. 접기 설계(전체 펼침/사용자 접음 모드) 추가, v1.2에서 11. 기획 D — Web MIDI 추가, v1.3에서 12. 기획 E — 연주 모드(기타 스트럼 + 건반) 추가, v1.4에서 2026-11-24 상태 동기화 — 연주 모드(I-10)·배경 시간 지정·휴머나이즈·리버브 공간 프리셋·반주 패턴팩 6종·구간 연결(송 모드) 구현 완료 반영, UI 디자인 패스(2026-11-19)·movieMaker 활용 사례 기록. 2026-11-25 동기화 — 악기 연주 토글·연주 악기 빠른 선택 4종 구현 완료 추가, I-3 부분 완료로 정정, I-2·I-8 우선순위 밀림 표기, 점수는 재평가 대기로 표기.
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      // 점수 막대 애니메이션
+      (function(){
+        var dims = document.querySelectorAll('.dim');
+        function fill(el){
+          var v = parseFloat(el.getAttribute('data-v')) || 0;
+          var cur = el.querySelector('.cur');
+          if (cur) cur.style.width = v + '%';
+        }
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries){
+            entries.forEach(function(e){
+              if (e.isIntersecting) { fill(e.target); io.unobserve(e.target); }
+            });
+          }, { threshold: 0.35 });
+          dims.forEach(function(d){ io.observe(d); });
+        } else {
+          dims.forEach(fill);
+        }
+      })();
+
+      // 개선점 필터
+      (function(){
+        var btns = document.querySelectorAll('.filters button');
+        var items = document.querySelectorAll('.imp');
+        btns.forEach(function(btn){
+          btn.addEventListener('click', function(){
+            btns.forEach(function(b){ b.classList.remove('on'); });
+            btn.classList.add('on');
+            var f = btn.getAttribute('data-f');
+            items.forEach(function(it){
+              var show = (f === 'all' || it.getAttribute('data-cat') === f);
+              it.classList.toggle('hide', !show);
+            });
+          });
+        });
+      })();
+
+      // 접기 데모 — 전체 펼침 / 사용자 접음 모드
+      (function(){
+        var demo = document.getElementById('fold-demo');
+        if (!demo) return;
+        var card = demo.closest('.card');
+        var modeBtns = card.querySelectorAll('.demo-bar button');
+        var rows = demo.querySelectorAll('.drow');
+        var mode = 'user';
+
+        function setRow(row, open){
+          row.classList.toggle('open', open);
+          var head = row.querySelector('.drow-head');
+          if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        function applyMode(){
+          rows.forEach(function(row){
+            var head = row.querySelector('.drow-head');
+            if (mode === 'all') {
+              setRow(row, true);
+              if (head) head.disabled = true;
+            } else {
+              if (head) head.disabled = false;
+            }
+          });
+        }
+        modeBtns.forEach(function(btn){
+          btn.addEventListener('click', function(){
+            mode = btn.getAttribute('data-mode');
+            modeBtns.forEach(function(b){ b.classList.toggle('on', b === btn); });
+            if (mode === 'user') {
+              rows.forEach(function(row){ setRow(row, false); });
+            }
+            applyMode();
+          });
+        });
+        rows.forEach(function(row){
+          var head = row.querySelector('.drow-head');
+          head.addEventListener('click', function(){
+            if (mode !== 'user') return;
+            setRow(row, !row.classList.contains('open'));
+          });
+        });
+        // 템플릿 선택 시 현재 템플릿 갱신 + (사용자 접음 모드에서) 자동 접힘
+        var tplRow = demo.querySelector('[data-row="tpl"]');
+        var tplCur = document.getElementById('tpl-cur');
+        var chips = tplRow.querySelectorAll('.gchips button');
+        chips.forEach(function(chip){
+          chip.addEventListener('click', function(){
+            chips.forEach(function(c){ c.classList.remove('sel'); });
+            chip.classList.add('sel');
+            if (tplCur) tplCur.textContent = chip.textContent;
+            if (mode === 'user') setRow(tplRow, false);
+          });
+        });
+        applyMode();
+      })();
+
+      // 목차 현재 위치 표시
+      (function(){
+        var links = document.querySelectorAll('nav.toc a');
+        var map = {};
+        links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(entries){
+            entries.forEach(function(e){
+              if (e.isIntersecting) {
+                links.forEach(function(a){ a.classList.remove('on'); });
+                var a = map[e.target.id];
+                if (a) a.classList.add('on');
+              }
+            });
+          }, { rootMargin: '-10% 0px -70% 0px' });
+          document.querySelectorAll('main section').forEach(function(s){ io.observe(s); });
+        }
+      })();
+    </script>
+  </body>
+</html>
